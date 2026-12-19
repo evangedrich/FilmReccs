@@ -12,6 +12,30 @@ struct FullInfoModal: View {
     @Binding var isPresented: Bool
     @Namespace private var modalNamespace
 
+    /// Half the height of a body-font line — half the old blank-line gap between paragraphs.
+    private var paragraphSpacing: CGFloat {
+        UIFont.preferredFont(forTextStyle: .body).lineHeight / 2
+    }
+
+    private var paragraphs: [String] {
+        movie.info
+            .components(separatedBy: "\n\n")
+            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Renders a paragraph, converting <i>/<b> tags to inline markdown.
+    private func paragraphText(_ paragraph: String) -> Text {
+        let markdown = paragraph
+            .replacingOccurrences(of: "<i>", with: "*")
+            .replacingOccurrences(of: "</i>", with: "*")
+            .replacingOccurrences(of: "<b>", with: "**")
+            .replacingOccurrences(of: "</b>", with: "**")
+        if let attributed = try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
+            return Text(attributed)
+        }
+        return Text(paragraph)
+    }
+
     var body: some View {
         ZStack {
             Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
@@ -30,25 +54,17 @@ struct FullInfoModal: View {
                 }
                 
                 ScrollView {
-                    let processedMarkdown = movie.info.replacingOccurrences(of: "\n", with: "\n")
-                        .replacingOccurrences(of: "<i>", with: "*")
-                        .replacingOccurrences(of: "</i>", with: "*")
-                        .replacingOccurrences(of: "<b>", with: "**")
-                        .replacingOccurrences(of: "</b>", with: "**")
-                    
-                    if let attributedInfo = try? AttributedString(markdown: processedMarkdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
-                        Text(attributedInfo)
-                            .font(.body)
-                            .lineSpacing(0)
-                            .multilineTextAlignment(.leading)
-                    } else {
-                        Text(movie.info)
-                            .font(.body)
-                            .lineSpacing(0)
-                            .multilineTextAlignment(.leading)
+                    // Paragraphs are separated by blank lines; render them as separate
+                    // Text views spaced at half a line instead of a full blank line.
+                    VStack(alignment: .leading, spacing: paragraphSpacing) {
+                        ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                            paragraphText(paragraph)
+                                .font(.body)
+                                .lineSpacing(0)
+                                .multilineTextAlignment(.leading)
+                        }
                     }
-                        
-                    
+
                     if !movie.genre.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 15) {
