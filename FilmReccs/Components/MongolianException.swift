@@ -21,8 +21,31 @@ struct MongolianText: View {
     var columnWidth: CGFloat = 40 // The "thickness" of each vertical line
     var spacing: CGFloat = 0    // Gap between columns (words)
 
+    /// The title the bottom padding was originally tuned against (ASINCFF).
+    /// Titles whose longest column is longer/shorter than this one get
+    /// proportionally more/less space, keeping the same gap below.
+    private static let referenceTitle = "ᠰᠢᠷ᠎ᠠ ᠨᠣᠬᠠᠢ ᠶᠢᠨ ᠲᠠᠮᠤ"
+
+    /// Rendered lengths of the longest column of this title and of the reference title.
+    @State private var titleLength: CGFloat = 0
+    @State private var referenceLength: CGFloat = 0
+
+    private var lengthDelta: CGFloat { titleLength - referenceLength }
+
     private var words: [String] {
+        Self.words(in: text)
+    }
+
+    private static func words(in text: String) -> [String] {
         text.split(separator: " ").map(String.init)
+    }
+
+    /// Hidden, unrotated stack of words whose width equals the longest column's vertical length.
+    private func measuredLength(of words: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(words, id: \.self) { Text($0).font(font) }
+        }
+        .fixedSize()
     }
 
     var body: some View {
@@ -37,7 +60,17 @@ struct MongolianText: View {
                     .offset(x: columnWidth)
             }
         }
-        .padding(.bottom, columnWidth+10)
+        .padding(.bottom, max(0, columnWidth + 10 + lengthDelta))
+        .background {
+            // Measure this title against the reference title in the same font
+            HStack(spacing: 0) {
+                measuredLength(of: words)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { titleLength = $0 }
+                measuredLength(of: Self.words(in: Self.referenceTitle))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { referenceLength = $0 }
+            }
+            .hidden()
+        }
     }
 }
 
