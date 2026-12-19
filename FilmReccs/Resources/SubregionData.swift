@@ -56,6 +56,6 @@ let SubregionDescriptions: [String: String] = [
     "OCMD": "A combination of Austronesian (originating in Maritime Southeast Asia) and later Bantu (via Southeast Africa) influences converge to constitute the Malagasy language and culture predominant across the island.",
     "OCMR": "The Austronesian languages of the Malaysphere pervade throughout this subregion, while older isolates and substrata persist in some secluded archipelagos and rugged island interiors.",
     "OCML": "There are 1,000–1,500 distinct languages spoken in Melanesia, as much as one-quarter of the global total, centered on New Guinea and the surrounding islands.",
-    "OCMC": "Austronesian languages of the Oceanic branch, featuring extensive maritime vocabulary, pervade throughout this subregion in a unique synthesis of Melanesian and Polynesian influences.",
+    "OCMC": "Austronesian languages of the Oceanic branch, featuring extensive maritime vocabulary, pervade throughout this subregion in a unique synthesis of Papuan and Austronesian influences.",
     "OCPL": "Speakers of the closely related Polynesian languages of the Oceanic branch of Austronesian span the vast expanse of ocean covered by the Polynesian Triangle."
 ]
